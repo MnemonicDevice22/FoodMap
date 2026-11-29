@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d0d0d">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<title>Food</title>
+<style>
+:root{--bg:#0d0d0d;--tx:#efece6;--mu:#8d8d88;--cd:#1a2a1f;--bd:#2c2c2c;--ac:#3ee88a;--gb:#14281c;--ob:#2e1d12;--or:#ff8a3d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+#app{max-width:520px;margin:0 auto;padding:0 16px 48px}
+nav{display:flex;position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--bd);z-index:5;margin:0 -16px;padding:env(safe-area-inset-top) 0 0}
+nav button{flex:1;background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--mu);padding:14px 0;font-size:14px}
+nav button.act{color:var(--ac);border-color:var(--ac);font-weight:600}
+h1{color:var(--ac);font-size:28px;margin:18px 0 2px}
+h2{font-size:18px;margin:26px 0 10px}
+.sub,.hint{color:var(--mu);font-size:13px}
+button,input,select,textarea{font:inherit;color:var(--tx);background:#161616;border:1px solid var(--bd);border-radius:12px;padding:10px 14px}
+textarea{width:100%;resize:vertical}input[type=text],input[type=number],select{width:100%}
+.pri{background:var(--ac);color:#0d0d0d;border-color:var(--ac);font-weight:700;width:100%;margin:8px 0}
+.chip{border-radius:99px;padding:8px 18px;margin:0 6px 6px 0}.chip.act{border-color:var(--ac);color:var(--ac)}
+.cat{display:flex;justify-content:space-between;width:100%;background:none;border:0;padding:12px 2px 6px;color:var(--mu);font-size:13px;font-weight:600}
+.hd{display:grid;grid-template-columns:calc((100% - 64px)/2) calc((100% - 64px)/2) 64px;font-size:12px;font-weight:600;margin:14px 0 4px}
+.hd span{padding:0 4px}.hd .g{color:var(--ac)}.hd .o{color:var(--or)}.hd span:last-child{text-align:center;color:var(--mu)}
+.row{--ln:calc((100% - 64px)/2);position:relative;height:54px;border-radius:12px;margin:0 0 6px;overflow:hidden;background:#161616}
+.l1,.l2{position:absolute;top:0;bottom:0;width:var(--ln)}.l1{left:0;background:var(--gb)}.l2{left:var(--ln);background:var(--ob)}
+.bx{position:absolute;top:3px;bottom:3px;left:calc(var(--ln) + 3px);width:calc(var(--ln) - 6px);border-radius:9px;background:#1b1b1b;border:1px solid var(--or);padding:0 9px;display:flex;flex-direction:column;justify-content:center;transition:left .22s ease,border-color .22s ease;overflow:hidden}
+.row.on .bx{left:3px;border-color:var(--ac)}
+.bx b{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bx small{color:var(--mu);font-size:12px}
+.bt{position:absolute;right:0;top:0;bottom:0;width:64px;border:0;border-radius:0;background:var(--or);color:#0d0d0d;font-weight:700}
+.row.on .bt{background:var(--ac)}
+.li{display:flex;align-items:center;gap:10px;padding:12px;background:var(--cd);border-radius:14px;margin:0 0 6px;cursor:pointer}
+.li .nm{flex:1}.li.done .nm{text-decoration:line-through;color:var(--mu)}.li .d{color:var(--mu);font-size:13px}
+.li .x,.note button{background:none;border:0;padding:2px 6px;color:var(--mu)}
+.note{display:flex;gap:6px;align-items:flex-start;background:var(--cd);border-radius:14px;padding:6px;margin:0 0 6px}
+.note textarea{border:0;background:none;flex:1}
+label.f{display:block;font-size:12px;color:var(--mu);margin:14px 0 4px}
+.seg{display:flex;gap:6px;margin:12px 0}.seg .chip{flex:1;text-align:center;margin:0}
+pre{white-space:pre-wrap;background:#161616;border-radius:12px;padding:12px;font-size:13px}
+.bar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+</style></head><body><div id="app"></div>
+<script>
+var CATS=['Vegetables','Fruits','Meat','Dairy','Grains','Seasoning and others'],K='food.v1';
+var SEED='Zanahoria|Carrot|0|14;Papa|Potato|0|21;Calabacita|Zucchini|0|4;Cebolla|Onion|0|60;Jitomate|Tomato|0|7;Pimiento morrón|Bell pepper|0|5;Champiñones|Mushrooms|0|4;Nopal|Nopal|0|7;Plátano|Banana|1|4;Manzana|Apple|1|21;Fresa|Strawberry|1|2;Aguacate|Avocado|1|3;Res|Beef|2|3;Pollo|Chicken|2|1;Pescado|Fish|2|1;Huevo|Eggs|3|21;Leche|Milk|3|5;Mantequilla|Butter|3|30;Queso 1|Cheese 1|3|7;Queso 2|Cheese 2|3|7;Pan integral|Whole grain bread|4|4;Tortillas|Tortillas|4|10;Arroz|Rice|4|365;Pasta|Pasta|4|365;Lentejas|Lentils|4|365;Frijol negro|Black beans|4|365;Ramen instantáneo|Instant ramen|4|180;Sal|Salt|5|9999;Azúcar|Sugar|5|9999;Pimienta negra|Black pepper|5|730;Aceite|Oil|5|90;Café instantáneo|Instant coffee|5|60;Té|Tea|5|540;Mermelada|Jam|5|180;Cajeta|Cajeta|5|30;Chile mirasol|Mirasol chile|5|365;Chile morita|Morita chile|5|365';
+function seed(){var n=0,a=SEED.split(';').map(r=>{var p=r.split('|');return{id:'i'+(++n),es:p[0],en:p[1],c:+p[2],d:+p[3],n:[],on:0,t:0}});return{lang:'en',seq:n,list:null,ideas:[],ing:a}}
+function load(){try{var s=JSON.parse(localStorage.getItem(K));if(s&&s.ing)return s}catch(e){}return seed()}
+var S=load(),U={tab:'stock',closed:{},pane:'buy',tplv:0,edit:null,off:0,txt:'',kind:'idea',filt:'all',msg:''},A=document.getElementById('app');
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+var e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+var nm=x=>S.lang=='es'?(x.es||x.en||'Untitled'):(x.en||x.es||'Untitled');
+var gi=id=>S.ing.find(x=>x.id==id);
+var byCat=c=>S.ing.filter(x=>x.c==c).sort((a,b)=>(a.en||a.es).toLowerCase()<(b.en||b.es).toLowerCase()?-1:1);
+var catH=(k,t,r,op)=>'<button class="cat" data-a="cl" data-k="'+k+'"><span>'+(op?'▾ ':'▸ ')+t+'</span><span data-cnt="'+k+'">'+r+'</span></button>';
+function vStock(){var on=S.ing.filter(x=>x.on).length,h='<h1>Stock</h1><div class="sub">'+on+' on, '+(S.ing.length-on)+' off</div><div class="hd"><span class="g">On</span><span class="o">Off</span><span>Tap</span></div>';
+CATS.forEach((c,ci)=>{var it=byCat(ci);if(!it.length)return;var k='s'+ci,op=!U.closed[k];h+=catH(k,c,it.filter(x=>x.on).length+' of '+it.length+' on',op);if(op)it.forEach(x=>{h+='<div class="row'+(x.on?' on':'')+'"><i class="l1"></i><i class="l2"></i><div class="bx"><b>'+e(nm(x))+'</b><small>'+x.d+' d</small></div><button class="bt" data-a="flip" data-i="'+x.id+'">'+(x.on?'On':'Off')+'</button></div>'})});return h}
+function vIng(){var h='<h1>Ingredients</h1><div class="sub">'+S.ing.length+' ingredients</div><button class="pri" data-a="add">Add ingredient</button>';
+CATS.forEach((c,ci)=>{var it=byCat(ci);if(!it.length)return;var k='g'+ci,op=!U.closed[k];h+=catH(k,c,it.length,op);if(op)it.forEach(x=>{h+='<div class="li" data-a="ed" data-i="'+x.id+'"><span class="nm">'+e(nm(x))+'</span><span class="d">'+x.d+' d ›</span></div>'})});return h}
+function vEdit(){var x=gi(U.edit),h='<button class="chip" data-a="bk">‹ Ingredients</button><h1>'+e(nm(x))+'</h1>';
+h+='<label class="f">Spanish name</label><input type="text" data-f="es" value="'+e(x.es)+'"><label class="f">English name</label><input type="text" data-f="en" value="'+e(x.en)+'"><div class="hint">At least one name is required.</div>';
+h+='<label class="f">Category</label><select data-f="c">'+CATS.map((c,i)=>'<option value="'+i+'"'+(i==x.c?' selected':'')+'>'+c+'</option>').join('')+'</select>';
+h+='<label class="f">Use within (days)</label><input type="number" min="1" data-f="d" value="'+x.d+'"><label class="f">Notes</label>';
+x.n.forEach((t,k)=>{h+='<div class="note"><textarea rows="2" data-nt="'+k+'" placeholder="One fact about this ingredient">'+e(t)+'</textarea><button data-a="ntd" data-k="'+k+'" aria-label="Delete note">✕</button></div>'});
+return h+'<button data-a="nta" style="width:100%">Add note</button><button data-a="del" style="width:100%;margin-top:22px;color:#ff6b5e">Delete ingredient</button>'}
+function vTpl(){var n=S.ing.filter(x=>x.t).length,h='<button class="chip" data-a="tplb">‹ Shopping</button><h1>Weekly template</h1><div class="sub">Tick what you usually buy on the weekend. '+n+' selected.</div>';
+CATS.forEach((c,ci)=>{var it=byCat(ci);if(!it.length)return;h+='<div class="cat"><span>'+c+'</span></div>';it.forEach(x=>{h+='<div class="li" data-a="trow" data-i="'+x.id+'"><span style="color:var(--ac)">'+(x.t?'☑':'☐')+'</span><span class="nm">'+e(nm(x))+'</span></div>'})});return h}
+function txtList(){var t='Shopping list';CATS.concat('Extras').forEach((c,i)=>{var r=S.list.filter(x=>x.c==i&&!x.d);if(r.length)t+='\n\n'+c+'\n'+r.map(x=>'- '+x.n).join('\n')});return t}
+function vShop(){if(U.tplv)return vTpl();var h='<h1>Shopping</h1><div class="seg"><button class="chip'+(U.pane=='buy'?' act':'')+'" data-a="pane" data-p="buy">To buy</button><button class="chip'+(U.pane=='home'?' act':'')+'" data-a="pane" data-p="home">At home</button></div>';
+if(U.pane=='home'){var on=S.ing.filter(x=>x.on).sort((a,b)=>a.d-b.d);h+='<div class="sub">What you have, soonest to use first. View only.</div><div style="margin-top:10px">';if(!on.length)h+='<p class="hint">Nothing is On yet. Mark items in Stock.</p>';on.forEach(x=>{h+='<div class="li" style="cursor:default"><span class="nm">'+e(nm(x))+'</span><span class="d">'+x.d+' d</span></div>'});return h+'</div>'}
+var L=S.list;if(!L)return h+'<p class="sub">A new list starts from your weekly template minus what you still have.</p><button class="pri" data-a="newl">Start new list</button><button data-a="tpl" style="width:100%">Edit template</button>';
+h+='<div class="bar"><span style="flex:1;font-weight:600;align-self:center">'+L.filter(x=>!x.d).length+' to buy</span><button data-a="tpl">Edit template</button><button data-a="newl">New list</button></div>';
+CATS.concat('Extras').forEach((c,ci)=>{var m=[];L.forEach((x,k)=>{if(x.c==ci)m.push(k)});if(!m.length)return;h+='<div class="cat"><span>'+c+'</span></div>';m.forEach(k=>{var x=L[k];h+='<div class="li'+(x.d?' done':'')+'" data-a="tog" data-k="'+k+'"><span style="color:var(--ac)">'+(x.d?'●':'○')+'</span><span class="nm">'+e(x.n)+'</span><button class="x" data-a="rm" data-k="'+k+'" aria-label="Remove">✕</button></div>'})});
+h+='<div class="bar" style="margin-top:14px"><input type="text" id="ex" placeholder="Add a one-off, like dish soap" style="flex:1"><button data-a="addx">Add</button></div>';
+var off=S.ing.filter(x=>!x.on&&!x.t&&!L.some(y=>y.id==x.id));
+if(off.length){h+=catH('off','Off, not in template',off.length,U.off);if(U.off)off.forEach(x=>{h+='<div class="li" data-a="addoff" data-i="'+x.id+'"><span style="color:var(--ac)">＋</span><span class="nm">'+e(nm(x))+'</span></div>'})}
+h+='<button class="pri" data-a="copy" style="margin-top:16px">Copy as text</button>'+(navigator.share?'<button data-a="share" style="width:100%">Share</button>':'');
+if(U.txt)h+='<pre>'+e(U.txt)+'</pre><div class="hint">Ticked items are left out.</div>';return h}
+function vSet(){var h='<h1>Settings</h1><h2>Names language</h2><button class="chip'+(S.lang=='en'?' act':'')+'" data-a="lang" data-l="en">English</button><button class="chip'+(S.lang=='es'?' act':'')+'" data-a="lang" data-l="es">Español</button>';
+h+='<h2>Data</h2><div class="bar"><button data-a="exp">Export JSON</button><button data-a="cpj">Copy JSON</button><label><span class="chip" style="display:inline-block;border:1px solid var(--bd);border-radius:12px;padding:10px 14px;margin:0">Import JSON</span><input type="file" accept=".json,application/json" data-a="imp" hidden></label></div>';
+h+='<div class="hint">Saved on this phone only. Import adds ingredients and ideas that are missing, matched by ID; it never overwrites. Export from time to time.</div>'+(U.msg?'<div class="hint" style="color:var(--ac)">'+U.msg+'</div>':'');
+h+='<h2>Ideas and bugs for future versions</h2><button class="chip'+(U.kind=='idea'?' act':'')+'" data-a="kind" data-k="idea">Idea</button><button class="chip'+(U.kind=='bug'?' act':'')+'" data-a="kind" data-k="bug">Bug</button><textarea id="it" rows="3" placeholder="Describe the idea or bug"></textarea><button class="pri" data-a="addi" style="width:auto;padding:10px 26px">Add</button><div>';
+[['all','All'],['idea','Ideas'],['bug','Bugs']].forEach(f=>{h+='<button class="chip'+(U.filt==f[0]?' act':'')+'" data-a="filt" data-f="'+f[0]+'">'+f[1]+'</button>'});h+='</div>';
+var it=S.ideas.filter(i=>U.filt=='all'||i.k==U.filt);if(!it.length)h+='<p class="hint">Nothing here yet.</p>';it.forEach(i=>{h+='<div class="li" style="cursor:default"><span class="d">'+i.k+'</span><span class="nm">'+e(i.t)+'</span><button class="x" data-a="deli" data-i="'+i.id+'" aria-label="Delete">✕</button></div>'});
+return h+'<h2>About</h2><p class="sub">Stock: tap the button on a row to move an ingredient between On and Off. Ingredients: names, category, days to use it within, and notes. Shopping: your weekly template minus what is On gives the starting list; add or remove lines, then copy or share it. Days are an approximate guide.</p>'}
+function R(){var T=[['stock','Stock'],['ing','Ingredients'],['shop','Shopping'],['set','Settings']];
+A.innerHTML='<nav>'+T.map(t=>'<button data-a="tab" data-t="'+t[0]+'" class="'+(U.tab==t[0]?'act':'')+'">'+t[1]+'</button>').join('')+'</nav>'+({stock:vStock,ing:U.edit?vEdit:vIng,shop:vShop,set:vSet})[U.tab]()}
+function cb(t){try{navigator.clipboard.writeText(t)}catch(x){}}
+A.onclick=ev=>{var b=ev.target.closest('[data-a]');if(!b||b.type=='file')return;var a=b.dataset.a,d=b.dataset,x;
+if(a=='flip'){x=gi(d.i);x.on=x.on?0:1;save();b.closest('.row').classList.toggle('on',!!x.on);b.textContent=x.on?'On':'Off';var it=byCat(x.c),cn=document.querySelector('[data-cnt="s'+x.c+'"]');if(cn)cn.textContent=it.filter(y=>y.on).length+' of '+it.length+' on';var n=S.ing.filter(y=>y.on).length;document.querySelector('.sub').textContent=n+' on, '+(S.ing.length-n)+' off';return}
+if(a=='tab'){U.tab=d.t;U.edit=null;U.tplv=0}
+else if(a=='cl'){if(d.k=='off')U.off=U.off?0:1;else U.closed[d.k]=!U.closed[d.k]}
+else if(a=='ed')U.edit=d.i;
+else if(a=='add'){x={id:'i'+(++S.seq),es:'',en:'',c:0,d:7,n:[],on:0,t:0};S.ing.push(x);save();U.edit=x.id}
+else if(a=='bk'){x=gi(U.edit);if(!x.es&&!x.en)S.ing=S.ing.filter(y=>y!=x);save();U.edit=null}
+else if(a=='del'){S.ing=S.ing.filter(y=>y.id!=U.edit);if(S.list)S.list=S.list.filter(y=>y.id!=U.edit);save();U.edit=null}
+else if(a=='nta'){gi(U.edit).n.push('');save();R();var t=A.querySelectorAll('textarea');t[t.length-1].focus();return}
+else if(a=='ntd'){gi(U.edit).n.splice(+d.k,1);save()}
+else if(a=='pane')U.pane=d.p;
+else if(a=='newl'){S.list=S.ing.filter(y=>y.t&&!y.on).map(y=>({id:y.id,n:nm(y),c:y.c,d:0}));U.txt='';save()}
+else if(a=='tpl')U.tplv=1;else if(a=='tplb')U.tplv=0;
+else if(a=='trow'){x=gi(d.i);x.t=x.t?0:1;save()}
+else if(a=='tog'){S.list[+d.k].d^=1;U.txt='';save()}
+else if(a=='rm'){S.list.splice(+d.k,1);U.txt='';save()}
+else if(a=='addx'){var v=document.getElementById('ex').value.trim();if(!v)return;S.list.push({n:v,c:6,d:0});U.txt='';save();R();document.getElementById('ex').focus();return}
+else if(a=='addoff'){x=gi(d.i);S.list.push({id:x.id,n:nm(x),c:x.c,d:0});U.txt='';save()}
+else if(a=='copy'){U.txt=txtList();cb(U.txt)}
+else if(a=='share'){navigator.share({text:txtList()}).catch(()=>{});return}
+else if(a=='lang'){S.lang=d.l;save()}
+else if(a=='exp'){var u=document.createElement('a');u.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));u.download='food-export.json';u.click();U.msg='Exported.'}
+else if(a=='cpj'){cb(JSON.stringify(S));U.msg='Copied.'}
+else if(a=='kind')U.kind=d.k;else if(a=='filt')U.filt=d.f;
+else if(a=='addi'){var q=document.getElementById('it').value.trim();if(!q)return;S.ideas.unshift({id:'d'+Date.now(),k:U.kind,t:q});save()}
+else if(a=='deli'){S.ideas=S.ideas.filter(y=>y.id!=d.i);save()}
+R()};
+A.onchange=ev=>{var t=ev.target;if(t.dataset.a!='imp'||!t.files[0])return;var r=new FileReader();r.onload=()=>{try{var j=JSON.parse(r.result),n=0;(j.ing||[]).forEach(y=>{if(!gi(y.id)){S.ing.push(y);n++}});(j.ideas||[]).forEach(y=>{if(!S.ideas.some(z=>z.id==y.id)){S.ideas.push(y);n++}});S.seq=Math.max(S.seq,j.seq||0);save();U.msg='Imported '+n+' new items.'}catch(x){U.msg='That file could not be read.'}R()};r.readAsText(t.files[0])};
+A.oninput=ev=>{var t=ev.target,f=t.dataset.f;if(f){var x=gi(U.edit);if(f=='c')x.c=+t.value;else if(f=='d'){var v=Math.round(+t.value);if(v>0)x.d=v}else x[f]=t.value;save()}else if(t.dataset.nt!==undefined){gi(U.edit).n[+t.dataset.nt]=t.value;save()}};
+var sx=0;document.addEventListener('touchstart',ev=>{sx=ev.touches[0].clientX},{passive:true});
+document.addEventListener('touchend',ev=>{if(U.tab!='shop'||U.tplv)return;var dx=ev.changedTouches[0].clientX-sx;if(Math.abs(dx)>70&&ev.target.tagName!='INPUT'&&ev.target.tagName!='TEXTAREA'){U.pane=dx<0?'home':'buy';R()}},{passive:true});
+R();if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
