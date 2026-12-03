@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d0d0d">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<title>Food</title>
+<style>
+:root{--bg:#0d0d0d;--tx:#efece6;--mu:#8d8d88;--cd:#1a2a1f;--bd:#2c2c2c;--ac:#3ee88a;--rd:#ff5a4d;--yl:#ffd23f;--gf:#1f6b42}
+*{box-sizing:border-box}
+body{touch-action:manipulation;margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+#app{max-width:520px;margin:0 auto;padding:0 16px 48px}
+nav{display:flex;position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--bd);z-index:5;margin:0 -16px;padding-top:env(safe-area-inset-top)}
+nav button{flex:1;background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--mu);padding:14px 0;font-size:14px}
+nav button.act{color:var(--ac);border-color:var(--ac);font-weight:600}
+h1{color:var(--ac);font-size:28px;margin:18px 0 2px}h2{font-size:18px;margin:26px 0 10px}
+.sub,.hint{color:var(--mu);font-size:13px}
+button,input,select,textarea{font:inherit;color:var(--tx);background:#161616;border:1px solid var(--bd);border-radius:12px;padding:10px 14px}
+button:disabled{opacity:.4}
+textarea,input[type=text],input[type=number],select{width:100%}
+.pri{background:var(--ac);color:#0d0d0d;border-color:var(--ac);font-weight:700;width:100%;margin:8px 0}
+.chip{border-radius:99px;padding:8px 18px;margin:0 6px 6px 0}.chip.act{border-color:var(--ac);color:var(--ac)}
+.mg{color:var(--ac);font-weight:700;font-size:17px;margin:20px 0 0;border-bottom:1px solid var(--bd);padding-bottom:4px}
+.cat{display:flex;justify-content:space-between;width:100%;background:none;border:0;padding:12px 2px 6px;color:var(--mu);font-size:13px;font-weight:600}
+.rw{display:flex;justify-content:space-between;align-items:center;background:var(--cd);border-radius:14px;padding:6px 6px 6px 14px;margin:0 0 6px}
+.nb{flex:1;cursor:pointer}.nb small{display:block;color:var(--mu);font-size:12px}
+.sb{width:92px;height:40px;border-radius:10px;border:1.5px solid var(--ac);background:var(--gf);color:#fff;font-weight:700;font-size:12px;padding:0}
+.sb.s1{background:linear-gradient(90deg,var(--gf) 50%,transparent 50%)}
+.sb.s2{background:transparent;border-color:var(--rd);color:#c9c5bd}
+.li{display:flex;align-items:center;gap:10px;padding:12px;background:var(--cd);border-radius:14px;margin:0 0 6px;cursor:pointer}
+.li .nm{flex:1}.li.done .nm{text-decoration:line-through;color:var(--mu)}.li .d{color:var(--mu);font-size:13px}
+.li .x,.note button{background:none;border:0;padding:2px 6px;color:var(--mu)}
+.note{display:flex;gap:6px;align-items:flex-start;background:var(--cd);border-radius:14px;padding:6px;margin:0 0 6px}
+.note textarea{border:0;background:none;flex:1}
+label.f{display:block;font-size:12px;color:var(--mu);margin:14px 0 4px}
+.seg{display:flex;gap:6px;margin:12px 0}.seg .chip{flex:1;text-align:center;margin:0}
+pre{white-space:pre-wrap;background:#161616;border-radius:12px;padding:12px;font-size:13px}
+.bar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.bar button{flex:1}
+.pick{background:#2b2508;border:1px solid var(--yl);color:var(--yl);border-radius:12px;padding:8px 12px;font-size:13px;position:sticky;top:48px;z-index:4}
+.car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:8px -16px 0;scrollbar-width:none}
+.sl{flex:0 0 100%;scroll-snap-align:start;padding:0 16px}
+.g{display:grid;grid-template-columns:16px 1fr 1fr;gap:6px}
+.dn{text-align:center;font-size:13px;color:var(--mu)}.ml{font-size:11px;color:#555;align-self:center}
+.ce,.sd{min-height:104px;background:#141414;border-radius:10px;padding:5px}
+.sd{grid-column:3;grid-row:2/5}
+.pk .ce,.pk .sd{outline:1px dashed #666}
+.ch{display:flex;justify-content:space-between;gap:4px;margin:0 0 5px;padding:5px 7px;border-radius:8px;border:1.5px solid var(--ac);font-size:12px;background:var(--gf);cursor:pointer}
+.ch.s1{background:linear-gradient(90deg,var(--gf) 50%,transparent 50%)}
+.ch.s2{background:transparent;border-color:var(--rd);color:#c9c5bd}
+.ch.sel{outline:3px solid var(--yl);outline-offset:1px}
+.ch i{font-style:normal;opacity:.7;font-size:10px;align-self:center}
+.cp{font-size:11px;font-weight:700;margin:2px 0 5px}
+.dots{display:flex;justify-content:center;gap:8px;margin:12px 0}.dots i{width:8px;height:8px;border-radius:50%;background:#444}.dots i.on{background:var(--ac)}
+</style></head><body><div id="app"></div>
+<script>
+var CATS=['Vegetables','Fruits','Meat','Dairy','Grains','Seasoning and others'],K='food.v2',DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+var SEED='Zanahoria|Carrot|0|14;Papa|Potato|0|21;Calabacita|Zucchini|0|4;Cebolla|Onion|0|60;Jitomate|Tomato|0|7;Pimiento morrón|Bell pepper|0|5;Champiñones|Mushrooms|0|4;Nopal|Nopal|0|7;Plátano|Banana|1|4;Manzana|Apple|1|21;Fresa|Strawberry|1|2;Aguacate|Avocado|1|3;Res|Beef|2|3;Pollo|Chicken|2|1;Pescado|Fish|2|1;Huevo|Eggs|3|21;Leche|Milk|3|5;Mantequilla|Butter|3|30;Queso 1|Cheese 1|3|7;Queso 2|Cheese 2|3|7;Pan integral|Whole grain bread|4|4;Tortillas|Tortillas|4|10;Arroz|Rice|4|365;Pasta|Pasta|4|365;Lentejas|Lentils|4|365;Frijol negro|Black beans|4|365;Ramen instantáneo|Instant ramen|4|180;Sal|Salt|5|9999;Azúcar|Sugar|5|9999;Pimienta negra|Black pepper|5|730;Aceite|Oil|5|90;Café instantáneo|Instant coffee|5|60;Té|Tea|5|540;Mermelada|Jam|5|180;Cajeta|Cajeta|5|30;Chile mirasol|Mirasol chile|5|365;Chile morita|Morita chile|5|365';
+var isF=(c,es)=>(c<4||es=='Pan integral'||es=='Tortillas')?1:0;
+function seed(){var n=0;return{lang:'en',seq:SEED.split(';').length,list:null,ideas:[],ing:SEED.split(';').map(r=>{var p=r.split('|');return{id:'i'+(++n),es:p[0],en:p[1],c:+p[2],d:+p[3],n:[],s:2,f:isF(+p[2],p[0]),r:0,p:-1}})}}
+function load(){try{var s=JSON.parse(localStorage.getItem(K));if(s&&s.ing)return s;var o=JSON.parse(localStorage.getItem('food.v1'));if(o&&o.ing){o.ing.forEach(x=>{x.s=x.on?0:2;x.r=x.t?1:0;x.f=isF(x.c,x.es);x.p=-1;delete x.on;delete x.t});return o}}catch(e){}return seed()}
+var S=load(),U={tab:'stock',closed:{},pane:'buy',edit:null,off:0,txt:'',kind:'idea',filt:'all',msg:'',sel:null},A=document.getElementById('app');
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+var e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+var nm=x=>S.lang=='es'?(x.es||x.en||'Untitled'):(x.en||x.es||'Untitled');
+var cmp=(a,b)=>S.ing[a].d-S.ing[b].d||a-b;
+var ids=()=>S.ing.map((x,i)=>i);
+var gi=id=>S.ing.find(x=>x.id==id);
+var SL=['In stock','Half','Out'];
+var catH=(k,t,r,op)=>'<button class="cat" data-a="cl" data-k="'+k+'"><span>'+(op?'▾ ':'▸ ')+t+'</span><span>'+r+'</span></button>';
+function vStock(){var n=S.ing.filter(x=>x.s<2).length,h='<h1>Stock</h1><div class="sub">'+n+' in stock, '+(S.ing.length-n)+' out. Sorted by days to use within.</div><button class="pri" data-a="add">Add ingredient</button>';
+[1,0].forEach(f=>{h+='<div class="mg">'+(f?'Fresh':'Pantry')+'</div>';CATS.forEach((c,ci)=>{var L=ids().filter(i=>S.ing[i].f==f&&S.ing[i].c==ci).sort(cmp);if(!L.length)return;var k='s'+f+ci,op=!U.closed[k];h+=catH(k,c,L.length,op);if(op)L.forEach(i=>{var x=S.ing[i];h+='<div class="rw"><div class="nb" data-a="ed" data-i="'+x.id+'"><b>'+e(nm(x))+'</b><small>'+(x.d==9999?'no limit':x.d+' d')+(x.r?' · recurring':'')+'</small></div><button class="sb s'+x.s+'" data-a="cy" data-i="'+x.id+'">'+SL[x.s]+'</button></div>'})})});return h}
+function vEdit(){var x=gi(U.edit),h='<button class="chip" data-a="bk">‹ Stock</button><h1>'+e(nm(x))+'</h1>';
+h+='<label class="f">Spanish name</label><input type="text" data-f="es" value="'+e(x.es)+'"><label class="f">English name</label><input type="text" data-f="en" value="'+e(x.en)+'"><div class="hint">At least one name is required.</div>';
+h+='<label class="f">Category</label><select data-f="c">'+CATS.map((c,i)=>'<option value="'+i+'"'+(i==x.c?' selected':'')+'>'+c+'</option>').join('')+'</select>';
+h+='<label class="f">Group</label><button class="chip'+(x.f?' act':'')+'" data-a="fr" data-v="1">Fresh</button><button class="chip'+(x.f?'':' act')+'" data-a="fr" data-v="0">Pantry</button>';
+h+='<label class="f">Buying habit</label><button class="chip'+(x.r?' act':'')+'" data-a="rc" data-v="1">Recurring</button><button class="chip'+(x.r?'':' act')+'" data-a="rc" data-v="0">Occasional</button>';
+h+='<label class="f">Use within (days)</label><input type="number" min="1" data-f="d" value="'+x.d+'"><label class="f">Notes</label>';
+x.n.forEach((t,k)=>{h+='<div class="note"><textarea rows="2" data-nt="'+k+'" placeholder="One fact about this ingredient">'+e(t)+'</textarea><button data-a="ntd" data-k="'+k+'" aria-label="Delete note">✕</button></div>'});
+return h+'<button data-a="nta" style="width:100%">Add note</button><button data-a="del" style="width:100%;margin-top:22px;color:#ff6b5e">Delete ingredient</button>'}
+function txtList(){var t='Shopping list';CATS.concat('Extras').forEach((c,i)=>{var r=S.list.filter(x=>x.c==i&&!x.d);if(r.length)t+='\n\n'+c+'\n'+r.map(x=>'- '+x.n).join('\n')});return t}
+function vShop(){var h='<h1>Shopping</h1><div class="seg">'+[['buy','To buy'],['home','At home'],['tpl','Template']].map(p=>'<button class="chip'+(U.pane==p[0]?' act':'')+'" data-a="pane" data-p="'+p[0]+'">'+p[1]+'</button>').join('')+'</div>';
+if(U.pane=='tpl'){h+='<div class="sub">Everything marked Recurring. View only: change it in each ingredient\'s info.</div>';var any=0;[1,0].forEach(f=>{var L=ids().filter(i=>S.ing[i].r&&S.ing[i].f==f).sort(cmp);if(!L.length)return;any=1;h+='<div class="mg">'+(f?'Fresh':'Pantry')+'</div>';L.forEach(i=>{var x=S.ing[i];h+='<div class="li" style="cursor:default"><span class="nm">'+e(nm(x))+'</span><span class="d">'+SL[x.s]+'</span></div>'})});if(!any)h+='<p class="hint">Nothing is Recurring yet.</p>';return h}
+if(U.pane=='home'){var L=ids().filter(i=>S.ing[i].s<2).sort(cmp);h+='<div class="sub">What you have, soonest to use first. View only.</div><div style="margin-top:10px">';if(!L.length)h+='<p class="hint">Nothing in stock yet.</p>';L.forEach(i=>{var x=S.ing[i];h+='<div class="li" style="cursor:default"><span class="nm">'+e(nm(x))+'</span><span class="d">'+SL[x.s]+' · '+(x.d==9999?'no limit':x.d+' d')+'</span></div>'});return h+'</div>'}
+var L=S.list;if(!L)return h+'<p class="sub">A new list starts from your Recurring items that are out of stock.</p><button class="pri" data-a="newl">Start new list</button>';
+h+='<div class="bar"><span style="flex:2;font-weight:600;align-self:center">'+L.filter(x=>!x.d).length+' to buy</span><button data-a="newl">New list</button></div>';
+CATS.concat('Extras').forEach((c,ci)=>{var m=[];L.forEach((x,k)=>{if(x.c==ci)m.push(k)});if(!m.length)return;h+='<div class="cat"><span>'+c+'</span></div>';m.forEach(k=>{var x=L[k];h+='<div class="li'+(x.d?' done':'')+'" data-a="tog" data-k="'+k+'"><span style="color:var(--ac)">'+(x.d?'●':'○')+'</span><span class="nm">'+e(x.n)+'</span><button class="x" data-a="rm" data-k="'+k+'" aria-label="Remove">✕</button></div>'})});
+h+='<div class="bar" style="margin-top:14px"><input type="text" id="ex" placeholder="Add a one-off, like dish soap" style="flex:3"><button data-a="addx">Add</button></div>';
+var off=ids().filter(i=>S.ing[i].s==2&&!S.ing[i].r&&!L.some(y=>y.id==S.ing[i].id));
+if(off.length){h+=catH('off','Out, not recurring',off.length,U.off);if(U.off)off.forEach(i=>{var x=S.ing[i];h+='<div class="li" data-a="addoff" data-i="'+x.id+'"><span style="color:var(--ac)">＋</span><span class="nm">'+e(nm(x))+'</span></div>'})}
+h+='<button class="pri" data-a="copy" style="margin-top:16px">Copy as text</button>'+(navigator.share?'<button data-a="share" style="width:100%">Share</button>':'');
+if(U.txt)h+='<pre>'+e(U.txt)+'</pre><div class="hint">Ticked items are left out.</div>';return h}
+var cnt=k=>S.ing.filter(x=>x.p==k&&x.s<2).length;
+function chip(i){var x=S.ing[i];return '<span class="ch s'+x.s+(U.sel===i?' sel':'')+'" data-i="'+i+'">'+e(nm(x))+'<i>'+(x.d==9999?'∞':x.d+'d')+'</i></span>'}
+function cell(k){return '<div class="ce" data-c="'+k+'">'+ids().filter(i=>S.ing[i].p==k&&S.ing[i].s<2).map(chip).join('')+'</div>'}
+function slide(b){var h='<section class="sl"><div class="g"><span></span><b class="dn">'+DN[b*2]+'</b><b class="dn">'+(b<3?DN[b*2+1]:'To The Side')+'</b>';
+if(b==3){var up=ids().filter(i=>S.ing[i].f&&S.ing[i].p<0&&S.ing[i].s<2),dn=ids().filter(i=>S.ing[i].f&&S.ing[i].p<0&&S.ing[i].s==2);h+='<div class="sd" data-c="-1"><div class="cp" style="color:var(--ac)">Needs placing · '+up.length+'</div>'+up.map(chip).join('')+'<div class="cp" style="color:var(--rd);margin-top:10px">Out of stock · '+dn.length+'</div>'+dn.map(chip).join('')+'</div>'}
+for(var m=0;m<3;m++)h+='<span class="ml">'+'BLD'[m]+'</span>'+cell(b*6+m)+(b<3?cell(b*6+3+m):'');return h+'</div></section>'}
+function vWeek(){var any=S.ing.some(x=>x.p>=0&&x.s<2);
+return '<h1>Week</h1>'+(U.sel!=null?'<div class="pick">Holding '+e(nm(S.ing[U.sel]))+'. Tap a cell or To The Side. Double-tap it to cancel.</div>':'<div class="sub">Tap a tile to cycle its stock. Double-tap to pick it up. Swipe for more days.</div>')+'<div class="bar"><button class="pri" data-a="srt" style="margin:0"'+(any?' disabled':'')+'>Sort the week</button><button data-a="rst">Reset week</button></div>'+(any?'<div class="hint">Reset the week first to use Sort.</div>':'')+'<div class="car'+(U.sel!=null?' pk':'')+'" id="car">'+[0,1,2,3].map(slide).join('')+'</div><div class="dots" id="dots"><i class="on"></i><i></i><i></i><i></i></div>'}
+function vSet(){var h='<h1>Settings</h1><h2>Names language</h2><button class="chip'+(S.lang=='en'?' act':'')+'" data-a="lang" data-l="en">English</button><button class="chip'+(S.lang=='es'?' act':'')+'" data-a="lang" data-l="es">Español</button>';
+h+='<h2>Data</h2><div class="bar"><button data-a="exp">Export JSON</button><button data-a="cpj">Copy JSON</button><label style="flex:1"><span class="chip" style="display:block;border:1px solid var(--bd);border-radius:12px;padding:10px 14px;margin:0;text-align:center">Import JSON</span><input type="file" accept=".json,application/json" data-a="imp" hidden></label></div>';
+h+='<div class="hint">Saved on this phone only. Import adds ingredients and ideas that are missing, matched by ID; it never overwrites. Export from time to time.</div>'+(U.msg?'<div class="hint" style="color:var(--ac)">'+U.msg+'</div>':'');
+h+='<h2>Ideas and bugs for future versions</h2><button class="chip'+(U.kind=='idea'?' act':'')+'" data-a="kind" data-k="idea">Idea</button><button class="chip'+(U.kind=='bug'?' act':'')+'" data-a="kind" data-k="bug">Bug</button><textarea id="it" rows="3" placeholder="Describe the idea or bug"></textarea><button class="pri" data-a="addi" style="width:auto;padding:10px 26px">Add</button><div>';
+[['all','All'],['idea','Ideas'],['bug','Bugs']].forEach(f=>{h+='<button class="chip'+(U.filt==f[0]?' act':'')+'" data-a="filt" data-f="'+f[0]+'">'+f[1]+'</button>'});h+='</div>';
+var it=S.ideas.filter(i=>U.filt=='all'||i.k==U.filt);if(!it.length)h+='<p class="hint">Nothing here yet.</p>';it.forEach(i=>{h+='<div class="li" style="cursor:default"><span class="d">'+i.k+'</span><span class="nm">'+e(i.t)+'</span><button class="x" data-a="deli" data-i="'+i.id+'" aria-label="Delete">✕</button></div>'});
+return h+'<h2>About</h2><p class="sub">Stock: tap the state button to cycle In stock, Half and Out; tap a name for its info. Shopping: Recurring items that are out of stock make the starting list. Week: Sort the week spreads your Fresh recurring items across the days after a reset; double-tap a tile to move it. Days are an approximate guide.</p>'}
+function R(){var o=document.getElementById('car'),sx=o?o.scrollLeft:0,T=[['stock','Stock'],['shop','Shopping'],['week','Week'],['set','Settings']];
+A.innerHTML='<nav>'+T.map(t=>'<button data-a="tab" data-t="'+t[0]+'" class="'+(U.tab==t[0]?'act':'')+'">'+t[1]+'</button>').join('')+'</nav>'+({stock:U.edit?vEdit:vStock,shop:vShop,week:vWeek,set:vSet})[U.tab]();
+var c=document.getElementById('car');if(c){var dt=()=>{var k=Math.round(c.scrollLeft/(c.clientWidth||1));document.querySelectorAll('#dots i').forEach((d,j)=>d.classList.toggle('on',j==k))};c.scrollLeft=sx;dt();c.onscroll=dt}}
+function cb(t){try{navigator.clipboard.writeText(t)}catch(x){}}
+function cy(x){x.s=(x.s+1)%3;if(x.s==2)x.p=-1;save()}
+function srt(){var L=[];S.ing.forEach((x,i)=>{if(x.f&&x.r&&x.s<2&&x.p<0)L.push(i)});L.sort(cmp);var c=[0,0,0,0,0,0,0];
+L.forEach((i,k)=>{var d=Math.floor(k*7/L.length);for(var o=0;o<14;o++){var dd=d+(o%2?-((o+1)>>1):(o>>1));if(dd<0||dd>6)continue;var m=c[dd]%3,ok=0;for(var t=0;t<3;t++){var cl=dd*3+(m+t)%3;if(cnt(cl)<5){S.ing[i].p=cl;ok=1;break}}if(ok){c[dd]++;break}}});save()}
+var tm=null,tl=null;
+A.onclick=ev=>{var T=ev.target,b=T.closest('[data-a]'),x;
+if(U.tab=='week'&&!b){var ce=T.closest('[data-c]'),ti=T.closest('[data-i]');
+if(U.sel!=null){if(!ce)return;var k=+ce.dataset.c;if(k>=0&&cnt(k)>=5)return;S.ing[U.sel].p=k;U.sel=null;save();R();return}
+if(ti){var i=+ti.dataset.i;if(tm&&tl==i){clearTimeout(tm);tm=null;if(S.ing[i].s<2)U.sel=i;R();return}if(tm){clearTimeout(tm);cy(S.ing[tl]);R()}tl=i;tm=setTimeout(()=>{tm=null;cy(S.ing[i]);R()},260)}return}
+if(!b||b.type=='file')return;var a=b.dataset.a,d=b.dataset;
+if(a=='tab'){U.tab=d.t;U.edit=null;U.sel=null}
+else if(a=='cl'){if(d.k=='off')U.off=U.off?0:1;else U.closed[d.k]=!U.closed[d.k]}
+else if(a=='cy'){cy(gi(d.i))}
+else if(a=='ed')U.edit=d.i;
+else if(a=='add'){x={id:'i'+(++S.seq),es:'',en:'',c:0,d:7,n:[],s:2,f:1,r:0,p:-1};S.ing.push(x);save();U.edit=x.id}
+else if(a=='bk'){x=gi(U.edit);if(!x.es&&!x.en)S.ing=S.ing.filter(y=>y!=x);save();U.edit=null}
+else if(a=='del'){S.ing=S.ing.filter(y=>y.id!=U.edit);if(S.list)S.list=S.list.filter(y=>y.id!=U.edit);save();U.edit=null}
+else if(a=='fr'){gi(U.edit).f=+d.v;save()}else if(a=='rc'){gi(U.edit).r=+d.v;save()}
+else if(a=='nta'){gi(U.edit).n.push('');save();R();var t=A.querySelectorAll('textarea');t[t.length-1].focus();return}
+else if(a=='ntd'){gi(U.edit).n.splice(+d.k,1);save()}
+else if(a=='pane')U.pane=d.p;
+else if(a=='newl'){S.list=S.ing.filter(y=>y.r&&y.s==2).map(y=>({id:y.id,n:nm(y),c:y.c,d:0}));U.txt='';save()}
+else if(a=='tog'){S.list[+d.k].d^=1;U.txt='';save()}
+else if(a=='rm'){S.list.splice(+d.k,1);U.txt='';save()}
+else if(a=='addx'){var v=document.getElementById('ex').value.trim();if(!v)return;S.list.push({n:v,c:6,d:0});U.txt='';save();R();document.getElementById('ex').focus();return}
+else if(a=='addoff'){x=gi(d.i);S.list.push({id:x.id,n:nm(x),c:x.c,d:0});U.txt='';save()}
+else if(a=='copy'){U.txt=txtList();cb(U.txt)}
+else if(a=='share'){navigator.share({text:txtList()}).catch(()=>{});return}
+else if(a=='srt'){if(S.ing.some(y=>y.p>=0&&y.s<2))return;srt()}
+else if(a=='rst'){S.ing.forEach(y=>y.p=-1);U.sel=null;save()}
+else if(a=='lang'){S.lang=d.l;save()}
+else if(a=='exp'){var u=document.createElement('a');u.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));u.download='food-export.json';u.click();U.msg='Exported.'}
+else if(a=='cpj'){cb(JSON.stringify(S));U.msg='Copied.'}
+else if(a=='kind')U.kind=d.k;else if(a=='filt')U.filt=d.f;
+else if(a=='addi'){var q=document.getElementById('it').value.trim();if(!q)return;S.ideas.unshift({id:'d'+Date.now(),k:U.kind,t:q});save()}
+else if(a=='deli'){S.ideas=S.ideas.filter(y=>y.id!=d.i);save()}
+R()};
+A.onchange=ev=>{var t=ev.target;if(t.dataset.a!='imp'||!t.files[0])return;var r=new FileReader();r.onload=()=>{try{var j=JSON.parse(r.result),n=0;(j.ing||[]).forEach(y=>{if(!gi(y.id)){if(y.s===undefined){y.s=y.on?0:2;y.r=y.t?1:0;y.f=isF(y.c,y.es);y.p=-1}S.ing.push(y);n++}});(j.ideas||[]).forEach(y=>{if(!S.ideas.some(z=>z.id==y.id)){S.ideas.push(y);n++}});S.seq=Math.max(S.seq,j.seq||0);save();U.msg='Imported '+n+' new items.'}catch(x){U.msg='That file could not be read.'}R()};r.readAsText(t.files[0])};
+A.oninput=ev=>{var t=ev.target,f=t.dataset.f;if(f){var x=gi(U.edit);if(f=='c')x.c=+t.value;else if(f=='d'){var v=Math.round(+t.value);if(v>0)x.d=v}else x[f]=t.value;save()}else if(t.dataset.nt!==undefined){gi(U.edit).n[+t.dataset.nt]=t.value;save()}};
+R();if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
